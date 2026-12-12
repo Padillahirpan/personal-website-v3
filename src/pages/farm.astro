@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
 import Page from "../layouts/Page.astro";
+import Greenhouse from "../components/Greenhouse.astro";
 import FarmNotes from "../components/FarmNotes.astro";
 import FarmPhotos from "../components/FarmPhotos.astro";
-import Greenhouse from "../components/Greenhouse.astro";
 import EmailButton from "../components/EmailButton.astro";
 ---
 
@@ -41,9 +41,9 @@ import EmailButton from "../components/EmailButton.astro";
 			</ul>
 		</header>
 
+		<Greenhouse />
 		<FarmNotes />
 		<FarmPhotos />
-		<Greenhouse />
 
 		<section class="closing" aria-labelledby="closing-heading">
 			<h2 class="closing-heading" id="closing-heading">
