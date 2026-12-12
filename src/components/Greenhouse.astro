@@ -1,5 +1,6 @@
 ---
-import Greenhouse3D from "./Greenhouse3D.astro";
+import { Image } from "astro:assets";
+import greenhouseInterior from "../assets/farm/greenhouse-interior.jpg";
 ---
 
 <section class="greenhouse" aria-labelledby="greenhouse-heading">
@@ -12,41 +13,47 @@ import Greenhouse3D from "./Greenhouse3D.astro";
 
 	<div class="gh-row">
 		<figure class="photo">
-			<img
-				src="https://images.unsplash.com/photo-1788882858527-e7ea12d77c8b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-				alt="Bamboo greenhouse structure with netting (photo: Yoksel Zok, Unsplash)"
+			<Image
+				src={greenhouseInterior}
+				alt="Inside the bamboo greenhouse showing lush rows of hydroponic lettuce on NFT tables beneath arched bamboo rafters"
+				widths={[480, 760]}
+				sizes="(max-width: 900px) 100vw, 40vw"
+				format="webp"
+				quality={82}
 				loading="lazy"
+				decoding="async"
 			/>
 		</figure>
 
 		<div class="gh-body">
 			<p class="gh-para">
-				The frame is local bamboo — cheap, strong enough for the channels and
-				netting, and easy to reconfigure with bolts and zip ties as I learn.
-				Inside: six food-grade channels on a ~3% slope, shaded with 50% net
-				against the tropical sun, and every reading logged in Selada Ops.
+				The frame is local bamboo and timber — affordable, strong enough for
+				the tables and 200-micron UV plastic roof, and easy to adapt as I
+				learn. Inside: 8-meter 4-inch PVC channels holding 800 planting holes
+				of Caipira and Sonybel Batavia lettuce, fed by a single pump from a
+				250 L tank, with every reading logged in Selada Ops.
 			</p>
 
 			<dl class="specs">
 				<div class="spec">
-					<dt>frame</dt>
-					<dd>bamboo + galvanized bolts &amp; zip ties</dd>
+					<dt>footprint</dt>
+					<dd>7.5 × 10 m</dd>
+				</div>
+				<div class="spec">
+					<dt>structure</dt>
+					<dd>bamboo &amp; timber · 200-micron UV plastic</dd>
 				</div>
 				<div class="spec">
 					<dt>channels</dt>
-					<dd>6 × 3 m food-grade PVC · 96 holes</dd>
+					<dd>4-inch PVC · 8 m long · 800 planting holes</dd>
 				</div>
 				<div class="spec">
-					<dt>slope</dt>
-					<dd>~3% (≈9 cm over 3 m)</dd>
+					<dt>cultivars</dt>
+					<dd>Batavia lettuce — Caipira &amp; Sonybel</dd>
 				</div>
 				<div class="spec">
-					<dt>pump</dt>
-					<dd>15 W · timer · 20 h/day</dd>
-				</div>
-				<div class="spec">
-					<dt>tank</dt>
-					<dd>500 L · shaded</dd>
+					<dt>tank &amp; pump</dt>
+					<dd>250 L reservoir · 1 pump</dd>
 				</div>
 				<div class="spec">
 					<dt>monitoring</dt>
@@ -56,54 +63,7 @@ import Greenhouse3D from "./Greenhouse3D.astro";
 		</div>
 	</div>
 
-	<div class="viewer-block" data-gh-viewer>
-		<p class="viewer-caption">
-			interactive 3d model — drag to orbit · click parts to inspect
-		</p>
-		<Greenhouse3D />
-	</div>
 </section>
-
-<script>
-	const stageRoot = document.querySelector<HTMLElement>("[data-gh3d-root]");
-
-	if (stageRoot) {
-		let controller: { dispose: () => void } | null = null;
-		let loading = false;
-
-		const ensureMounted = async () => {
-			if (controller || loading) return;
-			loading = true;
-			try {
-				const { mountGreenhouse3D } = await import("../lib/greenhouse3d/mountGreenhouse3D");
-				controller = mountGreenhouse3D(stageRoot);
-			} finally {
-				loading = false;
-			}
-		};
-
-		// Lazy-load Three.js bundle only once the greenhouse section approaches the viewport
-		if (typeof IntersectionObserver !== "undefined") {
-			const bootObserver = new IntersectionObserver(
-				(entries) => {
-					if (entries.some((entry) => entry.isIntersecting)) {
-						bootObserver.disconnect();
-						void ensureMounted();
-					}
-				},
-				{ rootMargin: "260px 0px" },
-			);
-			bootObserver.observe(stageRoot);
-		} else {
-			void ensureMounted();
-		}
-
-		window.addEventListener("pagehide", () => {
-			controller?.dispose();
-			controller = null;
-		});
-	}
-</script>
 
 <style>
 	.greenhouse {
@@ -119,19 +79,24 @@ import Greenhouse3D from "./Greenhouse3D.astro";
 	}
 
 	.photo {
+		position: relative;
 		margin: 0;
 		border-radius: 14px;
 		overflow: hidden;
 		aspect-ratio: 380 / 280;
 		outline: 1px solid rgb(0 0 0 / 0.1);
 		outline-offset: -1px;
+		background: var(--color-bg-sidebar);
 	}
 
 	.photo img {
+		position: absolute;
+		inset: 0;
 		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		object-position: center 62%;
 	}
 
 	.gh-body {
@@ -176,19 +141,6 @@ import Greenhouse3D from "./Greenhouse3D.astro";
 		font-size: 0.71875rem;
 		line-height: 1.3;
 		color: var(--color-ink);
-	}
-
-	.viewer-block {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.viewer-caption {
-		font-family: var(--font-mono);
-		font-size: 0.71875rem;
-		line-height: 1.3;
-		color: var(--color-text-muted);
 	}
 
 	@media (max-width: 900px) {

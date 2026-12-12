@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import avatarImg from "../assets/avatar.jpg";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -14,19 +16,80 @@ const navItems = [
 ] as const;
 
 const socials = [
-	{ label: "GitHub ↗", href: "https://github.com/Padillahirpan" },
-	{ label: "LinkedIn ↗", href: "https://www.linkedin.com/in/padillahirpan" },
-	{ label: "Email ↗", href: "mailto:padillahirpan@gmail.com" },
-];
+	{
+		label: "GitHub",
+		icon: "github",
+		href: "https://github.com/Padillahirpan",
+	},
+	{
+		label: "LinkedIn",
+		icon: "linkedin",
+		href: "https://www.linkedin.com/in/padillahirpan",
+	},
+	{
+		label: "Instagram",
+		icon: "instagram",
+		href: "https://www.instagram.com/ipvvng",
+	},
+] as const;
 ---
 
 <aside class="sidebar">
-	<div class="avatar">
-		<Icon name="sprout" size={30} />
+	<div class="avatar-stack" data-socials>
+		<div class="avatar">
+			<Image
+				src={avatarImg}
+				alt="Irpan"
+				width={128}
+				height={128}
+				format="webp"
+				quality={85}
+				loading="eager"
+				decoding="async"
+			/>
+		</div>
+
+		<button
+			type="button"
+			class="socials-trigger"
+			aria-label="Social links"
+			aria-haspopup="true"
+			aria-expanded="false"
+			aria-controls="sidebar-socials-popup"
+			data-socials-trigger
+		>
+			<Icon name="share-2" size={15} />
+		</button>
+
+		<div
+			class="socials-popup"
+			id="sidebar-socials-popup"
+			role="group"
+			aria-label="Social profiles"
+		>
+			<ul class="socials-list">
+				{
+					socials.map((social) => (
+						<li>
+							<a
+								class="social-icon"
+								href={social.href}
+								target="_blank"
+								rel="me noopener noreferrer"
+								aria-label={social.label}
+								title={social.label}
+							>
+								<Icon name={social.icon} size={16} />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</div>
 
 	<div class="identity">
-		<p class="name">Irpan</p>
+		<p class="name">Irpan Padillah</p>
 		<div class="roles">
 			<p>Software engineer</p>
 			<p>Hydroponic lettuce farmer</p>
@@ -46,21 +109,6 @@ const socials = [
 	</nav>
 
 	<hr class="rule" />
-	
-	<ul class="socials">
-		{
-			socials.map((social) => (
-				<li>
-					<a
-						href={social.href}
-						rel={social.href.startsWith("http") ? "me noopener" : undefined}
-					>
-						{social.label}
-					</a>
-				</li>
-			))
-		}
-	</ul>
 
 	<div class="spacer" aria-hidden="true"></div>
 
@@ -72,6 +120,35 @@ const socials = [
 		<p>© 2026 Irpan — hand-watered &amp; coffee & love</p>
 	</div>
 </aside>
+
+<script>
+	const socials = document.querySelector<HTMLElement>("[data-socials]");
+	const trigger = socials?.querySelector<HTMLButtonElement>("[data-socials-trigger]");
+
+	if (socials && trigger) {
+		const setOpen = (open: boolean) => {
+			socials.dataset.open = String(open);
+			trigger.setAttribute("aria-expanded", String(open));
+		};
+
+		trigger.addEventListener("click", () => {
+			setOpen(socials.dataset.open !== "true");
+		});
+
+		document.addEventListener("click", (event) => {
+			if (socials.dataset.open === "true" && !socials.contains(event.target as Node)) {
+				setOpen(false);
+			}
+		});
+
+		socials.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") {
+				setOpen(false);
+				trigger.focus();
+			}
+		});
+	}
+</script>
 
 <style>
 	.sidebar {
@@ -88,15 +165,173 @@ const socials = [
 		border-right: 1px solid var(--color-border);
 	}
 
+	.avatar-stack {
+		position: relative;
+		width: 94px;
+		height: 64px;
+		align-self: flex-start;
+		z-index: 20;
+	}
+
 	.avatar {
+		position: relative;
+		z-index: 2;
 		width: 64px;
 		height: 64px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		overflow: hidden;
 		background: var(--color-accent-deep);
 		border-radius: 18px;
-		color: var(--color-accent-bright);
+		outline: 1px solid rgb(0 0 0 / 0.1);
+		outline-offset: -1px;
+		box-shadow: 3px 0 12px rgb(32 43 33 / 0.1);
+	}
+
+	.avatar img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.socials-trigger {
+		position: absolute;
+		top: 0;
+		left: 30px;
+		z-index: 1;
+		width: 64px;
+		height: 64px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 0 8px 0 0;
+		border-radius: 18px;
+		border: 1px solid var(--color-border);
+		background: var(--color-bg-status);
+		color: var(--color-text-muted);
+		cursor: pointer;
+		transition:
+			background-color 180ms ease,
+			border-color 180ms ease,
+			color 180ms ease,
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.avatar-stack:hover .socials-trigger,
+	.avatar-stack:focus-within .socials-trigger,
+	.avatar-stack[data-open="true"] .socials-trigger {
+		background: var(--color-accent-soft);
+		border-color: color-mix(in oklab, var(--color-accent) 32%, var(--color-border));
+		color: var(--color-accent);
+		transform: translateX(8px);
+	}
+
+	.socials-popup {
+		position: absolute;
+		left: calc(100% + 14px);
+		top: 50%;
+		z-index: 3;
+		padding: 5px;
+		border-radius: 14px;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		box-shadow:
+			0 10px 26px rgb(32 43 33 / 0.1),
+			0 2px 6px rgb(32 43 33 / 0.05);
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-50%) translateX(-10px) scale(0.94);
+		transform-origin: left center;
+		transition:
+			opacity 180ms ease,
+			transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+			visibility 180ms ease;
+	}
+
+	/* Invisible hover bridge across the gap so pointer travel never closes the popup */
+	.socials-popup::before {
+		content: "";
+		position: absolute;
+		top: -8px;
+		bottom: -8px;
+		left: -20px;
+		width: 20px;
+	}
+
+	.avatar-stack:hover .socials-popup,
+	.avatar-stack:focus-within .socials-popup,
+	.avatar-stack[data-open="true"] .socials-popup {
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+		transform: translateY(-50%) translateX(0) scale(1);
+	}
+
+	.socials-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.socials-list li {
+		opacity: 0;
+		transform: translateX(-4px) scale(0.92);
+		transition:
+			opacity 180ms ease,
+			transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.avatar-stack:hover .socials-list li,
+	.avatar-stack:focus-within .socials-list li,
+	.avatar-stack[data-open="true"] .socials-list li {
+		opacity: 1;
+		transform: translateX(0) scale(1);
+	}
+
+	.avatar-stack:hover .socials-list li:nth-child(2),
+	.avatar-stack:focus-within .socials-list li:nth-child(2),
+	.avatar-stack[data-open="true"] .socials-list li:nth-child(2) {
+		transition-delay: 35ms;
+	}
+
+	.avatar-stack:hover .socials-list li:nth-child(3),
+	.avatar-stack:focus-within .socials-list li:nth-child(3),
+	.avatar-stack[data-open="true"] .socials-list li:nth-child(3) {
+		transition-delay: 70ms;
+	}
+
+	.social-icon {
+		width: 34px;
+		height: 34px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 9px;
+		color: var(--color-text-muted);
+		transition:
+			background-color 150ms ease,
+			color 150ms ease,
+			transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@media (hover: hover) {
+		.social-icon:hover {
+			background: var(--color-accent-soft);
+			color: var(--color-accent);
+			transform: translateY(-1px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.socials-trigger,
+		.socials-popup,
+		.socials-list li,
+		.social-icon {
+			transition: none;
+		}
 	}
 
 	.identity {
@@ -159,34 +394,12 @@ const socials = [
 	}
 
 	.rule {
+		display: none;
 		border: none;
 		margin: 0;
 		width: 80%;
 		height: 1px;
 		background: var(--color-border);
-	}
-
-	.socials {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.socials a {
-		font-family: var(--font-mono);
-		font-size: 0.78125rem;
-		line-height: 1.3;
-		color: var(--color-text-muted);
-		transition: color 150ms ease;
-	}
-
-	@media (hover: hover) {
-		.socials a:hover {
-			color: var(--color-accent);
-		}
 	}
 
 	.spacer {
@@ -240,19 +453,55 @@ const socials = [
 			display: none;
 		}
 
-		.avatar {
+		.avatar-stack {
 			grid-area: avatar;
 			align-self: center;
 			justify-self: start;
 			margin-left: 24px;
+			width: 76px;
+			height: 52px;
+		}
+
+		.avatar {
 			width: 52px;
 			height: 52px;
 			border-radius: 14px;
 		}
 
-		.avatar :global(svg) {
-			width: 24px;
-			height: 24px;
+		.socials-trigger {
+			left: 24px;
+			width: 52px;
+			height: 52px;
+			border-radius: 14px;
+			padding-right: 6px;
+		}
+
+		.avatar-stack:hover .socials-trigger,
+		.avatar-stack:focus-within .socials-trigger,
+		.avatar-stack[data-open="true"] .socials-trigger {
+			transform: translateX(5px);
+		}
+
+		.socials-popup {
+			left: 0;
+			top: calc(100% + 8px);
+			transform: translateY(-6px) scale(0.95);
+			transform-origin: top left;
+		}
+
+		.socials-popup::before {
+			top: -12px;
+			bottom: auto;
+			left: 0;
+			right: 0;
+			width: auto;
+			height: 12px;
+		}
+
+		.avatar-stack:hover .socials-popup,
+		.avatar-stack:focus-within .socials-popup,
+		.avatar-stack[data-open="true"] .socials-popup {
+			transform: translateY(0) scale(1);
 		}
 
 		.identity {
@@ -303,19 +552,10 @@ const socials = [
 		}
 
 		.rule {
+			display: block;
 			grid-area: rule;
+			width: auto;
 			margin-inline: 24px;
-		}
-
-		.socials {
-			grid-area: socials;
-			flex-direction: row;
-			gap: 18px;
-			padding-inline: 24px;
-		}
-
-		.socials a {
-			font-size: 0.75rem;
 		}
 
 		.status {

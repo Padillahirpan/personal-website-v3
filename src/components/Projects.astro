@@ -1,41 +1,61 @@
 ---
 import Icon from "./Icon.astro";
 
-const projects = [
+interface Project {
+	name: string;
+	platform: string;
+	desc: string;
+	href: string;
+}
+
+const projects: Project[] = [
+	{
+		name: "99 Asmaul Husna",
+		platform: "web · side project",
+		desc: "An interactive learning and memorization app for the 99 Names of Allah — Arabic script, meanings with scholarly references, staged matching drills, mastery tracking, and daily streaks.",
+		href: "https://asmaulhusna.ipadillah.com/",
+	},
 	{
 		name: "Videoboxd",
 		platform: "web · side project",
 		desc: "A social video review platform — search videos, rate and review them, build playlists, and follow other people’s taste. Letterboxd, but for YouTube.",
+		href: "https://videoboxd.com/",
 	},
 	{
 		name: "Cakap",
 		platform: "android · edtech",
 		desc: "Online learning platform with courses and training programs for individuals and organizations across Indonesia.",
+		href: "https://play.google.com/store/apps/details?id=com.squline.student",
 	},
 	{
 		name: "Appukat Go",
 		platform: "android · agritech",
 		desc: "Technology company bringing innovative solutions to the agricultural sector.",
+		href: "https://appukat.com",
 	},
 	{
 		name: "Erha Mobile App",
 		platform: "android · healthtech",
 		desc: "Telemedicine app connecting Erha customers and doctors — video visits, chats, and calls for skin and hair health.",
+		href: "https://play.google.com/store/apps/details?id=id.erha.doctorapp",
 	},
 	{
 		name: "Chakra Reward",
 		platform: "android · loyalty",
 		desc: "A rewards platform where users earn points and redeem them for benefits and discounts.",
+		href: "https://play.google.com/store/apps/details?id=com.kalbe.cakraloyalty",
 	},
 	{
 		name: "Kalcare Rewards",
 		platform: "android · loyalty",
 		desc: "Loyalty program by Kalbe, a leading healthcare company in Indonesia — points for health and wellness products.",
+		href: "https://play.google.com/store/apps/details?id=com.rollingglory.kalbefamily",
 	},
 	{
 		name: "KlikDokter",
 		platform: "android · healthtech",
 		desc: "Healthcare platform for online medical consultations, health information, and services.",
+		href: "https://play.google.com/store/apps/details?id=id.codigo.klikdokter",
 	},
 ];
 ---
@@ -51,14 +71,21 @@ const projects = [
 	<ul class="list">
 		{
 			projects.map((project, index) => (
-				<li class="project">
-					<span class="index">{String(index + 1).padStart(2, "0")}</span>
-					<div class="namecol">
-						<h3 class="name">{project.name}</h3>
-						<p class="platform">{project.platform}</p>
-					</div>
-					<p class="desc">{project.desc}</p>
-					<Icon name="arrow-up-right" size={16} class="arrow" />
+				<li class="project-item">
+					<a
+						class="project"
+						href={project.href}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<span class="index">{String(index + 1).padStart(2, "0")}</span>
+						<div class="namecol">
+							<h3 class="name">{project.name}</h3>
+							<p class="platform">{project.platform}</p>
+						</div>
+						<p class="desc">{project.desc}</p>
+						<Icon name="arrow-up-right" size={16} class="arrow" />
+					</a>
 				</li>
 			))
 		}
@@ -78,16 +105,20 @@ const projects = [
 		padding: 0;
 	}
 
+	.project-item + .project-item {
+		border-top: 1px solid var(--color-border);
+	}
+
 	.project {
 		display: grid;
 		grid-template-columns: 30px 190px minmax(0, 1fr) 16px;
 		gap: 20px;
 		align-items: start;
 		padding: 16px 4px;
-	}
-
-	.project + .project {
-		border-top: 1px solid var(--color-border);
+		border-radius: 12px;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.index {
@@ -109,6 +140,7 @@ const projects = [
 		font-weight: 500;
 		line-height: 1.2;
 		color: var(--color-ink);
+		transition: color 150ms ease;
 	}
 
 	.platform {
@@ -126,6 +158,24 @@ const projects = [
 
 	.arrow {
 		color: var(--color-text-muted);
+		transition:
+			color 150ms ease,
+			transform 150ms ease;
+	}
+
+	@media (hover: hover) {
+		.project:hover {
+			background: color-mix(in oklab, var(--color-surface) 65%, transparent);
+		}
+
+		.project:hover .name,
+		.project:hover .arrow {
+			color: var(--color-accent);
+		}
+
+		.project:hover .arrow {
+			transform: translate(2px, -2px);
+		}
 	}
 
 	@media (max-width: 700px) {
