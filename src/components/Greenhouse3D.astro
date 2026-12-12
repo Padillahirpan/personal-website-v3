@@ -493,6 +493,46 @@ const cameraOptions = [
 	</div>
 </div>
 
+<script>
+	const stageRoot = document.querySelector<HTMLElement>("[data-gh3d-root]");
+
+	if (stageRoot) {
+		let controller: { dispose: () => void } | null = null;
+		let loading = false;
+
+		const ensureMounted = async () => {
+			if (controller || loading) return;
+			loading = true;
+			try {
+				const { mountGreenhouse3D } = await import("../lib/greenhouse3d/mountGreenhouse3D");
+				controller = mountGreenhouse3D(stageRoot);
+			} finally {
+				loading = false;
+			}
+		};
+
+		if (typeof IntersectionObserver !== "undefined") {
+			const bootObserver = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) {
+						bootObserver.disconnect();
+						void ensureMounted();
+					}
+				},
+				{ rootMargin: "260px 0px" },
+			);
+			bootObserver.observe(stageRoot);
+		} else {
+			void ensureMounted();
+		}
+
+		window.addEventListener("pagehide", () => {
+			controller?.dispose();
+			controller = null;
+		});
+	}
+</script>
+
 <style>
 	.gh3d-stage {
 		position: relative;

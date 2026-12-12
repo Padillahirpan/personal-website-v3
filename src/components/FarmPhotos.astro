@@ -1,34 +1,46 @@
 ---
-// Garden photo grid. Photos are Unsplash stock standing in for the garden —
-// credits live in the alt text until real photos replace them.
+import { Image } from "astro:assets";
+import greenhouseSunset from "../assets/farm/greenhouse-sunset.jpg";
+import buildingBambooFrame from "../assets/farm/building-bamboo-frame.jpg";
+import seedlingsNftChannels from "../assets/farm/seedlings-nft-channels.jpg";
+import lettuceMidGrowth from "../assets/farm/lettuce-mid-growth.jpg";
+import lettuceFullCanopy from "../assets/farm/lettuce-full-canopy.jpg";
+import harvestReadyMorning from "../assets/farm/harvest-ready-morning.jpg";
+
 const wide = {
-	src: "https://images.unsplash.com/photo-1784601758625-9dcefc5a2b71?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-	alt: "Rows of lettuce growing in long hydroponic channels (photo: Declan Sun, Unsplash)",
+	src: greenhouseSunset,
+	alt: "The bamboo greenhouse reflected in the pond at golden hour with mountains in the background",
+	position: "center 64%",
 };
 
 const stacked = [
 	{
-		src: "https://images.unsplash.com/photo-1655912865524-5dff5adf0c47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-		alt: "Crate of freshly harvested lettuce (photo: Hans Lugner, Unsplash)",
+		src: buildingBambooFrame,
+		alt: "Assembling the curved bamboo roof ribs over the pond during greenhouse construction",
+		position: "center 45%",
 	},
 	{
-		src: "https://images.unsplash.com/photo-1632484788077-43692a0969d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-		alt: "Lettuce roots and rockwool in a net pot (photo: Dimitris K, Unsplash)",
+		src: seedlingsNftChannels,
+		alt: "Young lettuce seedlings freshly transplanted into rows of white NFT channels",
+		position: "center 66%",
 	},
 ];
 
 const row = [
 	{
-		src: "https://images.unsplash.com/photo-1598998255396-9c0289d33304?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-		alt: "Butterhead lettuce head from above (photo: Erda Estremera, Unsplash)",
+		src: lettuceMidGrowth,
+		alt: "Mid-growth lettuce filling out across the white NFT gullies under the bamboo frame",
+		position: "center 64%",
 	},
 	{
-		src: "https://images.unsplash.com/photo-1638253779387-7b519ceebda2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-		alt: "Young lettuce seedlings in a nursery tray (photo: thiện trần, Unsplash)",
+		src: lettuceFullCanopy,
+		alt: "Lush bright-green lettuce canopy packed across the hydroponic tables in daylight",
+		position: "center 64%",
 	},
 	{
-		src: "https://images.unsplash.com/photo-1646082271218-ac813f4ca029?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-		alt: "Hand holding freshly picked greens (photo: MRC Témiscamingue, Unsplash)",
+		src: harvestReadyMorning,
+		alt: "Harvest-ready lettuce rows inside the bamboo greenhouse bathed in morning light",
+		position: "center 68%",
 	},
 ];
 ---
@@ -42,13 +54,33 @@ const row = [
 	<div class="grid">
 		<div class="row-1">
 			<figure class="photo photo-wide">
-				<img src={wide.src} alt={wide.alt} loading="lazy" />
+				<Image
+					src={wide.src}
+					alt={wide.alt}
+					widths={[640, 960, 1280]}
+					sizes="(max-width: 700px) 100vw, 66vw"
+					format="webp"
+					quality={82}
+					loading="lazy"
+					decoding="async"
+					style={`object-position: ${wide.position};`}
+				/>
 			</figure>
 			<div class="photo-col">
 				{
 					stacked.map((photo) => (
 						<figure class="photo">
-							<img src={photo.src} alt={photo.alt} loading="lazy" />
+							<Image
+								src={photo.src}
+								alt={photo.alt}
+								widths={[480, 720]}
+								sizes="(max-width: 700px) 100vw, 33vw"
+								format="webp"
+								quality={82}
+								loading="lazy"
+								decoding="async"
+								style={`object-position: ${photo.position};`}
+							/>
 						</figure>
 					))
 				}
@@ -59,7 +91,17 @@ const row = [
 			{
 				row.map((photo) => (
 					<figure class="photo">
-						<img src={photo.src} alt={photo.alt} loading="lazy" />
+						<Image
+							src={photo.src}
+							alt={photo.alt}
+							widths={[480, 720]}
+							sizes="(max-width: 700px) 100vw, 33vw"
+							format="webp"
+							quality={82}
+							loading="lazy"
+							decoding="async"
+							style={`object-position: ${photo.position};`}
+						/>
 					</figure>
 				))
 			}
@@ -83,6 +125,7 @@ const row = [
 	.row-1 {
 		display: grid;
 		grid-template-columns: 636fr 312fr;
+		align-items: stretch;
 		gap: 16px;
 	}
 
@@ -99,15 +142,19 @@ const row = [
 	}
 
 	.photo {
+		position: relative;
 		margin: 0;
 		border-radius: 14px;
 		overflow: hidden;
 		/* 1px pure-black outline inset 1px — keeps image edges off the paper bg */
 		outline: 1px solid rgb(0 0 0 / 0.1);
 		outline-offset: -1px;
+		background: var(--color-bg-sidebar);
 	}
 
 	.photo img {
+		position: absolute;
+		inset: 0;
 		display: block;
 		width: 100%;
 		height: 100%;
@@ -115,11 +162,16 @@ const row = [
 	}
 
 	.photo-wide {
-		aspect-ratio: 636 / 340;
+		height: 100%;
+		min-height: 360px;
+	}
+
+	.photo-col .photo {
+		aspect-ratio: 312 / 205;
 	}
 
 	.row-2 .photo {
-		aspect-ratio: 310.67 / 240;
+		aspect-ratio: 4 / 4.2;
 	}
 
 	@media (max-width: 700px) {
@@ -127,12 +179,22 @@ const row = [
 			grid-template-columns: 1fr;
 		}
 
+		.photo-wide {
+			height: auto;
+			min-height: 0;
+			aspect-ratio: 4 / 3;
+		}
+
+		.photo-col .photo {
+			aspect-ratio: 4 / 3;
+		}
+
 		.row-2 {
 			grid-template-columns: 1fr;
 		}
 
 		.row-2 .photo {
-			aspect-ratio: 3 / 2;
+			aspect-ratio: 4 / 4.2;
 		}
 	}
 </style>
